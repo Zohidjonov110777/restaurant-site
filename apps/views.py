@@ -3,6 +3,7 @@ from rest_framework.generics import (
     ListCreateAPIView, RetrieveUpdateDestroyAPIView,
     CreateAPIView, RetrieveAPIView
 )
+from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.serializers import ValidationError
@@ -12,6 +13,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from drf_spectacular.utils import extend_schema
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+from .forms import ProfileForm
 
 User = get_user_model()
 
@@ -157,10 +161,30 @@ class OrderItemRetrieveUpdateDestroyApiView(RetrieveUpdateDestroyAPIView):
         return OrderItem.objects.filter(order__customer=self.request.user)
 
 
-class GetMe(RetrieveAPIView):
-    queryset = User.objects.all()
+class GetMe(RetrieveUpdateAPIView):
     serializer_class = GetMeSerializer
-    permission_classes = [IsAuthenticated, ]
+    permission_classes = [IsAuthenticated]
 
     def get_object(self):
         return self.request.user
+
+
+
+@login_required
+def edit_profile(request):
+    if request.method == "POST":
+        form = ProfileForm(
+            request.POST,
+            request.FILES,
+            instance=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect("profile")
+    else:
+        form = ProfileForm(instance=request.user)
+
+    return render(request, "frontend/edit_profile.html", {
+        "form": form
+    })

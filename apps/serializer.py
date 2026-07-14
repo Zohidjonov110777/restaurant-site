@@ -71,5 +71,5 @@ class OrderListSerializer(ModelSerializer):
 class GetMeSerializer(ModelSerializer):
     class Meta:
         model = User
-        # fields = '__all__'
         exclude = ['password', 'groups', 'user_permissions']
+        read_only_fields = ["is_staff", "is_superuser"]

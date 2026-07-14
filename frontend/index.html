@@ -498,7 +498,7 @@ Profil
 class="modal-close"
 onclick="closeModal('profileModal')">
 
-×
+
 
 </button>
 
@@ -926,17 +926,37 @@ async function checkUserRole(){
 
 }
 
-function renderProfileHeader(){
+function renderProfileHeader() {
 
-    let name=currentUser?.username || "Foydalanuvchi";
+    let name = currentUser?.username || "Foydalanuvchi";
 
-    avatar.innerHTML=name[0].toUpperCase();
+    profName.innerHTML = name;
 
-    profName.innerHTML=name;
+    profRole.innerHTML = isAdmin
+        ? "Administrator"
+        : "Foydalanuvchi";
 
-    profRole.innerHTML=isAdmin
-        ?"Administrator"
-        :"Foydalanuvchi";
+    if (currentUser?.image) {
+
+        let img = currentUser.image.startsWith("http")
+            ? currentUser.image
+            : MEDIA_ORIGIN + currentUser.image;
+
+        avatar.innerHTML = `
+            <img src="${img}"
+                 style="
+                    width:100%;
+                    height:100%;
+                    object-fit:cover;
+                    border-radius:50%;
+                 ">
+        `;
+
+    } else {
+
+        avatar.innerHTML = name[0].toUpperCase();
+
+    }
 
 }
 async function init(){
@@ -1271,83 +1291,166 @@ function addToCart(id){
 
 /* ================= PROFILE ================= */
 
-function openProfile(){
+function openProfile() {
 
-    let u=currentUser || {};
+    let u = currentUser || {};
 
-    profileBody.innerHTML=`
+    let image = "";
 
-    <div class="kv">
+    if (u.image) {
+        image = u.image.startsWith("http")
+            ? u.image
+            : MEDIA_ORIGIN + u.image;
+    }
 
-        <span class="k">
+    profileBody.innerHTML = `
+        <div style="text-align:center;margin-bottom:20px;">
 
-            Username
+            <img id="profilePreview"
+                src="${image || 'https://via.placeholder.com/120'}"
+                style="
+                    width:120px;
+                    height:120px;
+                    border-radius:50%;
+                    object-fit:cover;
+                    border:3px solid #2f6b4f;
+                ">
 
-        </span>
+            <br><br>
 
-        <span class="v">
+            <input
+    type="file"
+    id="profileImage"
+    accept="image/*"
+    onchange="previewProfileImage(event)">
 
-            ${u.username || "-"}
+        </div>
 
-        </span>
+        <div style="margin-bottom:10px;">
+            <label>Username</label>
+            <input id="username"
+                value="${u.username || ""}"
+                style="width:100%;padding:10px;">
+        </div>
 
-    </div>
+        <div style="margin-bottom:10px;">
+            <label>Ism</label>
+            <input id="first_name"
+                value="${u.first_name || ""}"
+                style="width:100%;padding:10px;">
+        </div>
 
-    <div class="kv">
+        <div style="margin-bottom:10px;">
+            <label>Familiya</label>
+            <input id="last_name"
+                value="${u.last_name || ""}"
+                style="width:100%;padding:10px;">
+        </div>
 
-        <span class="k">
+        <div style="margin-bottom:10px;">
+            <label>Email</label>
+            <input id="email"
+                value="${u.email || ""}"
+                style="width:100%;padding:10px;">
+        </div>
 
-            Email
-
-        </span>
-
-        <span class="v">
-
-            ${u.email || "-"}
-
-        </span>
-
-    </div>
-
-    <div class="kv">
-
-        <span class="k">
-
-            Ism
-
-        </span>
-
-        <span class="v">
-
-            ${u.first_name || ""}
-
-            ${u.last_name || ""}
-
-        </span>
-
-    </div>
-
-    <div class="kv">
-
-        <span class="k">
-
-            Rol
-
-        </span>
-
-        <span class="v">
-
-            ${isAdmin ? "Administrator":"Foydalanuvchi"}
-
-        </span>
-
-    </div>
-
+        <button
+            onclick="saveProfile()"
+            style="
+                width:100%;
+                padding:12px;
+                background:#2f6b4f;
+                color:white;
+                border:none;
+                border-radius:10px;
+                cursor:pointer;
+            ">
+            💾 Save Changes
+        </button>
     `;
 
     openModal("profileModal");
+}
+
+
+async function saveProfile() {
+
+    let formData = new FormData();
+
+    formData.append(
+        "username",
+        document.getElementById("username").value
+    );
+
+    formData.append(
+        "first_name",
+        document.getElementById("first_name").value
+    );
+
+    formData.append(
+        "last_name",
+        document.getElementById("last_name").value
+    );
+
+    formData.append(
+        "email",
+        document.getElementById("email").value
+    );
+
+    let file =
+        document.getElementById("profileImage").files[0];
+
+    if(file){
+        formData.append("image", file);
+    }
+
+    let response = await apiFetch(
+        API + "/me/",
+        {
+            method: "PATCH",
+            body: formData
+        }
+    );
+
+    if(response.ok){
+
+        currentUser = await response.json();
+
+        renderProfileHeader();
+
+        alert("Profil muvaffaqiyatli saqlandi!");
+
+        closeModal("profileModal");
+
+    }else{
+
+        let err = await response.text();
+
+        alert(err);
+
+    }
 
 }
+
+
+function previewProfileImage(event){
+
+    let file = event.target.files[0];
+
+    if(!file) return;
+
+    let reader = new FileReader();
+
+    reader.onload = function(e){
+
+        document.getElementById("profilePreview").src = e.target.result;
+
+    }
+
+    reader.readAsDataURL(file);
+
+}
+
 
 function openModal(id){
 
@@ -1386,6 +1489,10 @@ function esc(text){
 init();
 
 </script>
+
+<div id="toast" class="toast">
+    ✅ Mahsulot savatga qo'shildi
+</div>
 
 </body>
 

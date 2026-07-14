@@ -1,5 +1,6 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from apps import views
 from .views import (
     RegisterView,
     CategoryListCreateApiView, CategoryRetrieveUpdateDestroyApiView,
@@ -15,6 +16,8 @@ urlpatterns = [
     path('auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('me/', GetMe.as_view(), name='me'),
+    path("profile/edit/",views.edit_profile,name="edit_profile"),
+
 
     #Kategoriyalar
     path('categories/', CategoryListCreateApiView.as_view(), name='category_list_create'),
