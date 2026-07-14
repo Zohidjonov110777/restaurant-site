@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Savat</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+
+--bg:#f4f1ea;
+--card:#ffffff;
+--green:#2f6b4f;
+--green2:#25543d;
+--red:#d43d3d;
+--line:#e4e4e4;
+--text:#222;
+--shadow:0 10px 35px rgba(0,0,0,.08);
+
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+background:var(--bg);
+font-family:Inter,sans-serif;
+color:var(--text);
+
+}
+
+.container{
+
+max-width:1150px;
+margin:auto;
+padding:40px 20px;
+
+}
+
+.top{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:35px;
+
+}
+
+.top h1{
+
+font-family:Fraunces;
+font-size:42px;
+
+}
+
+.back{
+
+background:var(--green);
+color:white;
+border:none;
+padding:13px 24px;
+border-radius:12px;
+cursor:pointer;
+
+}
+
+.back:hover{
+
+background:var(--green2);
+
+}
+
+.cart{
+
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:30px;
+
+}
+
+.products{
+
+background:white;
+border-radius:18px;
+padding:25px;
+box-shadow:var(--shadow);
+
+}
+
+.summary{
+
+background:white;
+border-radius:18px;
+padding:25px;
+box-shadow:var(--shadow);
+height:max-content;
+
+}
+
+.summary h2{
+
+font-family:Fraunces;
+margin-bottom:25px;
+
+}
+
+.item{
+
+display:flex;
+align-items:center;
+gap:20px;
+padding:18px 0;
+border-bottom:1px solid var(--line);
+
+}
+
+.item:last-child{
+
+border:none;
+
+}
+
+.item img{
+
+width:90px;
+height:90px;
+object-fit:cover;
+border-radius:12px;
+
+}
+
+.info{
+
+flex:1;
+
+}
+
+.info h3{
+
+font-size:20px;
+margin-bottom:8px;
+
+}
+
+.info p{
+
+color:#777;
+
+}
+
+.price{
+
+font-weight:bold;
+font-size:18px;
+margin-top:10px;
+
+}
+
+.qty{
+
+display:flex;
+align-items:center;
+gap:12px;
+margin-top:15px;
+
+}
+
+.qty button{
+
+width:36px;
+height:36px;
+border:none;
+background:var(--green);
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-size:20px;
+
+}
+
+.qty span{
+
+font-size:18px;
+font-weight:bold;
+
+}
+
+.remove{
+
+background:var(--red);
+border:none;
+color:white;
+padding:10px 18px;
+border-radius:10px;
+cursor:pointer;
+
+}
+
+.remove:hover{
+
+opacity:.9;
+
+}
+
+.row{
+
+display:flex;
+justify-content:space-between;
+margin:18px 0;
+
+}
+
+.total{
+
+font-size:23px;
+font-weight:bold;
+
+}
+
+.checkout{
+
+width:100%;
+margin-top:25px;
+padding:16px;
+border:none;
+background:var(--green);
+color:white;
+font-size:18px;
+border-radius:14px;
+cursor:pointer;
+
+}
+
+.checkout:hover{
+
+background:var(--green2);
+
+}
+
+.empty{
+
+text-align:center;
+padding:70px;
+font-size:20px;
+color:#888;
+
+}
+
+@media(max-width:900px){
+
+.cart{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top">
+
+<h1>🛒 Savat</h1>
+
+<button class="back" onclick="location.href='index.html'">
+
+← Menyuga qaytish
+
+</button>
+
+</div>
+
+<div class="cart">
+
+<div class="products">
+
+<div id="cartItems">
+
+</div>
+
+</div>
+
+<div class="summary">
+
+<h2>Buyurtma</h2>
+
+<div class="row">
+
+<span>Mahsulotlar</span>
+
+<b id="count">
+
+0
+
+</b>
+
+</div>
+
+<div class="row">
+
+<span>Jami summa</span>
+
+<b id="sum">
+
+0 so'm
+
+</b>
+
+</div>
+
+<hr style="margin:20px 0">
+
+<div class="row total">
+
+<span>To'lash</span>
+
+<span id="total">
+
+0 so'm
+
+</span>
+
+</div>
+
+<button class="checkout" onclick="checkout()">
+
+Buyurtma berish
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let cart=
+JSON.parse(localStorage.getItem("cart")||"[]");
+
+const cartBox=
+document.getElementById("cartItems");
+
+function money(n){
+
+return Number(n).toLocaleString("uz-UZ")+" so'm";
+
+}
+
+function render(){
+
+if(cart.length==0){
+
+cartBox.innerHTML=`
+
+<div class="empty">
+
+🛒 Savat bo'sh
+
+</div>
+
+`;
+
+document.getElementById("count").innerHTML=0;
+
+document.getElementById("sum").innerHTML="0 so'm";
+
+document.getElementById("total").innerHTML="0 so'm";
+
+return;
+
+}
+
+let html="";
+
+let total=0;
+cart.forEach((item,index)=>{
+
+total+=item.price*item.quantity;
+
+html+=`
+
+<div class="item">
+
+<img src="${item.image}" alt="">
+
+<div class="info">
+
+<h3>${item.name}</h3>
+
+<p>${item.description||""}</p>
+
+<div class="price">
+
+${money(item.price)}
+
+</div>
+
+<div class="qty">
+
+<button onclick="minus(${index})">-</button>
+
+<span>${item.quantity}</span>
+
+<button onclick="plus(${index})">+</button>
+
+</div>
+
+</div>
+
+<button class="remove"
+
+onclick="removeItem(${index})">
+
+🗑
+
+</button>
+
+</div>
+
+`;
+
+});
+
+cartBox.innerHTML=html;
+
+document.getElementById("count").innerHTML=cart.length;
+
+document.getElementById("sum").innerHTML=money(total);
+
+document.getElementById("total").innerHTML=money(total);
+
+}
+
+function save(){
+
+localStorage.setItem(
+
+"cart",
+
+JSON.stringify(cart)
+
+);
+
+render();
+
+}
+
+function plus(i){
+
+cart[i].quantity++;
+
+save();
+
+}
+
+function minus(i){
+
+if(cart[i].quantity>1){
+
+cart[i].quantity--;
+
+}else{
+
+cart.splice(i,1);
+
+}
+
+save();
+
+}
+
+function removeItem(i){
+
+cart.splice(i,1);
+
+save();
+
+}
+
+async function checkout(){
+
+if(cart.length==0){
+
+alert("Savat bo'sh.");
+
+return;
+
+}
+
+const token=
+
+localStorage.getItem("access");
+
+if(!token){
+
+alert("Avval tizimga kiring.");
+
+return;
+
+}
+
+try{
+
+const order={
+
+items:cart.map(x=>({
+
+menu_item:x.id,
+
+quantity:x.quantity
+
+}))
+
+};
+
+const res=
+
+await fetch(
+
+"http://127.0.0.1:8000/api/orders/",
+
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json",
+
+Authorization:
+
+"Bearer "+token
+
+},
+
+body:JSON.stringify(order)
+
+}
+
+);
+
+if(res.ok){
+
+alert("Buyurtma muvaffaqiyatli yuborildi.");
+
+cart=[];
+
+save();
+
+}else{
+
+const err=
+
+await res.text();
+
+console.log(err);
+
+alert("Buyurtma yuborilmadi.");
+
+}
+
+}catch(e){
+
+console.log(e);
+
+alert("Server bilan aloqa yo'q.");
+
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
